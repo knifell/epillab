@@ -1,18 +1,35 @@
 (() => {
   const WA = "996554006560";
   const $ = (s, r = document) => r.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // Мастера: добавлять сюда, когда салон пришлёт фото и имена (фото — в assets/masters/).
+  // Пример: { name: "Айгерим", role: "Лазерная эпиляция", photo: "assets/masters/aigerim.jpg" }
+  const MASTERS = [];
+
+  const form = $("[data-form]");
+  if (MASTERS.length) {
+    $("#masters").hidden = false;
+    $("[data-masters-link]").hidden = false;
+    $("[data-masters]").innerHTML = MASTERS.map((m) => `
+      <article class="master">
+        <img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy">
+        <h3>${esc(m.name)}</h3>
+        <p>${esc(m.role)}</p>
+        <a class="link" href="#book" data-master="${esc(m.name)}">Записаться к мастеру</a>
+      </article>`).join("");
+    const field = $("[data-master-field]");
+    field.hidden = false;
+    form.master.add(new Option("Любой свободный", "Любой свободный"));
+    MASTERS.forEach((m) => form.master.add(new Option(m.name, m.name)));
+    document.querySelectorAll("[data-master]").forEach((a) => a.addEventListener("click", () => { form.master.value = a.dataset.master; }));
+  }
 
   // Нижняя кнопка — только после первого экрана
   const dock = $(".dock"), hero = $(".hero");
   if (dock && hero && "IntersectionObserver" in window) {
     new IntersectionObserver(([e]) => dock.classList.toggle("show", !e.isIntersecting)).observe(hero);
   } else if (dock) dock.classList.add("show");
-
-  // Вкладки услуг
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); });
-    document.querySelectorAll("[data-list]").forEach((l) => (l.hidden = l.dataset.list !== t.dataset.tab));
-  }));
 
   // Дни: сегодня + 6
   const wd = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
@@ -23,17 +40,15 @@
     daySel.add(new Option(label, label));
   }
 
-  // Кнопка «Записаться» у акции выбирает услугу
-  const form = $("[data-form]");
-  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", () => {
-    form.service.value = a.dataset.pick;
-  }));
+  // «Записаться» у акции выбирает услугу
+  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", () => { form.service.value = a.dataset.pick; }));
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = form.name.value.trim();
     if (!name) { form.name.focus(); return; }
-    const msg = `Здравствуйте! Хочу записаться.\nУслуга: ${form.service.value}\nДень: ${form.day.value}, ${form.time.value.toLowerCase()}\nИмя: ${name}`;
+    const master = MASTERS.length ? `\nМастер: ${form.master.value}` : "";
+    const msg = `Здравствуйте! Хочу записаться.\nУслуга: ${form.service.value}${master}\nДень: ${form.day.value}, ${form.time.value.toLowerCase()}\nИмя: ${name}`;
     window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
   });
 })();

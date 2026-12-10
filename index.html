@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Epillab — лазерная эпиляция в Оше</title>
-  <meta name="description" content="Лазерная эпиляция и шугаринг в Оше. Цены, акции и запись в WhatsApp.">
-  <meta property="og:title" content="Epillab — лазерная эпиляция в Оше">
-  <meta property="og:description" content="Цены, акции и запись в WhatsApp за минуту.">
+  <title>Epillab — студия лазерной эпиляции в Оше</title>
+  <meta name="description" content="Лазерная эпиляция, шугаринг и косметология в Оше. ул. Заднепровская, 15. Каждый день 09:00–22:00. Запись в WhatsApp.">
+  <meta property="og:title" content="Epillab — к себе нежно">
+  <meta property="og:description" content="Студия лазерной эпиляции в Оше. Запись в WhatsApp.">
+  <meta property="og:image" content="https://knifell.github.io/epillab/assets/hero.jpg">
   <meta name="theme-color" content="#0e2a2a">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <header class="bar">
-    <a class="brand" href="#top" aria-label="Epillab — на главную">
-      <img src="assets/logo.svg" alt="" width="34" height="34"><span>epillab</span>
-    </a>
+    <a class="brand" href="#top" aria-label="Epillab — на главную">EPILLAB</a>
     <nav class="links">
       <a href="#prices">Цены</a>
-      <a href="#how">Как проходит</a>
+      <a href="#services">Услуги</a>
+      <a href="#masters" data-masters-link hidden>Мастера</a>
       <a href="#contacts">Контакты</a>
     </nav>
     <a class="btn btn-sm" href="#book">Записаться</a>
@@ -30,14 +30,17 @@
   <main id="top">
     <section class="hero">
       <div class="hero-copy">
-        <h1>К себе<br><em>нежно</em></h1>
-        <p>Лазерная эпиляция и шугаринг в Оше.</p>
-        <a class="btn" href="#book">Записаться</a>
+        <p class="kicker">Студия лазерной эпиляции · Ош</p>
+        <h1>К себе <em>нежно</em></h1>
+        <p class="lead">Лазерная эпиляция, шугаринг и косметология. Каждый день с 9:00 до 22:00.</p>
+        <div class="cta">
+          <a class="btn" href="#book">Записаться</a>
+          <a class="btn btn-ghost" href="tel:+996554006560">Позвонить</a>
+        </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <img class="art" src="assets/hero.svg?v=1" alt="" width="600" height="640" fetchpriority="high">
-        <div class="rating"><b>5,0</b><span>★★★★★<br>в 2ГИС</span></div>
-      </div>
+      <figure class="hero-photo">
+        <img src="assets/hero.jpg" alt="Девушка в белом полотенце, гладкая кожа плеч" width="1100" height="1300" fetchpriority="high">
+      </figure>
     </section>
 
     <section id="prices" class="deals">
@@ -46,51 +49,54 @@
         <article class="deal">
           <h3>Бикини + подмышки</h3>
           <p class="price">1 100 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Акция: бикини + подмышки">Записаться →</a>
+          <a class="link" href="#book" data-pick="Акция: бикини + подмышки">Записаться</a>
         </article>
         <article class="deal">
           <h3>Бикини + подмышки + ноги до колен</h3>
           <p class="price">1 800 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Акция: бикини + подмышки + ноги до колен">Записаться →</a>
+          <a class="link" href="#book" data-pick="Акция: бикини + подмышки + ноги до колен">Записаться</a>
         </article>
         <article class="deal deal-main">
           <h3>Всё тело</h3>
           <p class="price">4 200 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Акция: всё тело">Записаться →</a>
+          <a class="link" href="#book" data-pick="Акция: всё тело">Записаться</a>
         </article>
       </div>
     </section>
 
-    <section class="menu">
-      <h2>Все услуги</h2>
-      <div class="tabs" role="tablist">
-        <button class="tab on" role="tab" aria-selected="true" data-tab="laser">Лазер</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="sugar">Шугаринг</button>
-        <button class="tab" role="tab" aria-selected="false" data-tab="men">Мужчинам</button>
+    <section id="services" class="services">
+      <div class="services-head">
+        <h2>Услуги и цены</h2>
+        <img class="services-photo" src="assets/laser.jpg" alt="Процедура лазерной эпиляции ног" width="1000" height="750" loading="lazy">
       </div>
-      <ul class="list" data-list="laser">
-        <li><span>Подмышки</span><b>от 500 сом</b></li>
-        <li><span>Зона бикини</span><b>от 700 сом</b></li>
-        <li><span>Бикини + подмышки</span><b>1 100 сом</b></li>
-        <li><span>Бикини + подмышки + ноги до колен</span><b>1 800 сом</b></li>
-        <li><span>Всё тело</span><b>4 200 сом</b></li>
-      </ul>
-      <ul class="list" data-list="sugar" hidden>
-        <li><span>Шугаринг — любая зона</span><b>от 200 сом</b></li>
-      </ul>
-      <ul class="list" data-list="men" hidden>
-        <li><span>Мужская лазерная эпиляция</span><b>от 1 000 сом</b></li>
-      </ul>
-      <p class="note">Точную цену подскажем в WhatsApp.</p>
+      <div class="svc-cols">
+        <div class="svc">
+          <h3>Эпиляция</h3>
+          <ul class="list">
+            <li><span>Лазер: подмышки</span><b>от 500 сом</b></li>
+            <li><span>Лазер: зона бикини</span><b>от 700 сом</b></li>
+            <li><span>Лазер для мужчин</span><b>от 1 000 сом</b></li>
+            <li><span>Шугаринг</span><b>от 200 сом</b></li>
+            <li><span>Восковая эпиляция</span><b>по запросу</b></li>
+          </ul>
+        </div>
+        <div class="svc">
+          <h3>Косметология</h3>
+          <ul class="list">
+            <li><span>Инъекционные процедуры</span><b>по запросу</b></li>
+            <li><span>Аппаратная косметология</span><b>по запросу</b></li>
+            <li><span>Пилинги</span><b>по запросу</b></li>
+            <li><span>Удаление перманента</span><b>по запросу</b></li>
+            <li><span>Аппаратный массаж</span><b>по запросу</b></li>
+          </ul>
+        </div>
+      </div>
+      <p class="note">Точную цену и время подскажем в WhatsApp.</p>
     </section>
 
-    <section id="how" class="how">
-      <h2>Как проходит</h2>
-      <ol class="steps">
-        <li><span class="n">1</span><h3>Пишете в WhatsApp</h3><p>Выбираем зону и удобное время.</p></li>
-        <li><span class="n">2</span><h3>Процедура</h3><p>Мастер всё объясняет и работает аккуратно.</p></li>
-        <li><span class="n">3</span><h3>Результат</h3><p>Курс подбираем под вас.</p></li>
-      </ol>
+    <section id="masters" class="masters" hidden>
+      <h2>Мастера</h2>
+      <div class="master-grid" data-masters></div>
     </section>
 
     <section class="school">
@@ -98,7 +104,7 @@
         <h2>Обучение шугарингу</h2>
         <p>Набор в новую группу — от 8 000 сом.</p>
       </div>
-      <a class="btn btn-light" href="https://wa.me/996554006560?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BD%D0%B0%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%88%D1%83%D0%B3%D0%B0%D1%80%D0%B8%D0%BD%D0%B3%D1%83" target="_blank" rel="noopener">Узнать про курс</a>
+      <a class="btn" href="https://wa.me/996554006560?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%BD%D0%B0%20%D0%BE%D0%B1%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%88%D1%83%D0%B3%D0%B0%D1%80%D0%B8%D0%BD%D0%B3%D1%83" target="_blank" rel="noopener">Узнать про курс</a>
     </section>
 
     <section id="book" class="book">
@@ -112,10 +118,15 @@
             <option>Акция: бикини + подмышки</option>
             <option>Акция: бикини + подмышки + ноги до колен</option>
             <option>Акция: всё тело</option>
-            <option>Мужская лазерная эпиляция</option>
+            <option>Лазер для мужчин</option>
             <option>Шугаринг</option>
-            <option>Консультация</option>
+            <option>Восковая эпиляция</option>
+            <option>Косметология</option>
+            <option>Аппаратный массаж</option>
           </select>
+        </label>
+        <label data-master-field hidden>Мастер
+          <select name="master"></select>
         </label>
         <div class="row">
           <label>День
@@ -136,27 +147,29 @@
 
     <section id="contacts" class="contacts">
       <div class="info">
-        <h2>Ждём вас</h2>
+        <h2>Контакты</h2>
         <p class="addr">улица Заднепровская, 15, Ош</p>
+        <p>Рядом: Парк Комсомолов, Миграционная служба — 300 м</p>
         <p>Каждый день, 09:00–22:00</p>
-        <p><a href="tel:+996554006560">+996 554 006 560</a></p>
+        <p><a class="tel" href="tel:+996554006560">+996 554 006 560</a></p>
+        <p class="pay">Оплата: наличные, перевод с карты, QR-код</p>
         <div class="socials">
           <a class="chip" href="https://wa.me/996554006560" target="_blank" rel="noopener">WhatsApp</a>
           <a class="chip" href="https://instagram.com/epillab_kg" target="_blank" rel="noopener">Instagram</a>
           <a class="chip" href="https://2gis.kg/osh/firm/70000001066599716" target="_blank" rel="noopener">2ГИС</a>
         </div>
       </div>
-      <iframe class="map" title="Epillab на карте" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-        src="https://www.google.com/maps?q=%D1%83%D0%BB%D0%B8%D1%86%D0%B0%20%D0%97%D0%B0%D0%B4%D0%BD%D0%B5%D0%BF%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B0%D1%8F%2C%2015%2C%20%D0%9E%D1%88&output=embed"></iframe>
+      <iframe class="map" title="Epillab на карте 2ГИС" loading="lazy"
+        src="https://widgets.2gis.com/widget?type=firmsonmap&amp;options=%7B%22pos%22%3A%7B%22lat%22%3A40.514666%2C%22lon%22%3A72.803089%2C%22zoom%22%3A16%7D%2C%22opt%22%3A%7B%22city%22%3A%22osh%22%7D%2C%22org%22%3A%2270000001066599716%22%7D"></iframe>
     </section>
   </main>
 
   <footer class="foot">
-    <span>© Epillab, Ош</span>
-    <a href="https://knifell.github.io/ilyaz-web-portfolio/" target="_blank" rel="noopener">Сайт сделал Иляз</a>
+    <span>© Epillab · Ош, улица Заднепровская, 15</span>
+    <span>Каждый день 09:00–22:00</span>
   </footer>
 
   <a class="dock" href="#book">Записаться</a>
-  <script src="js/main.js?v=2"></script>
+  <script src="js/main.js?v=3"></script>
 </body>
 </html>
