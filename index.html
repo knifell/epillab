@@ -9,6 +9,7 @@
   <meta property="og:description" content="Студия лазерной эпиляции в Оше. Запись в WhatsApp.">
   <meta property="og:image" content="https://knifell.github.io/epillab/assets/hero.jpg">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://knifell.github.io/epillab/">
   <meta property="og:locale" content="ru_RU">
   <link rel="canonical" href="https://knifell.github.io/epillab/">
   <meta name="theme-color" content="#0e2a2a">
@@ -27,6 +28,7 @@
     "openingHoursSpecification": [{ "@type": "OpeningHoursSpecification",
       "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "09:00", "closes": "22:00" }],
     "paymentAccepted": "Наличные, перевод с карты, QR-код",
+    "priceRange": "200–3900 сом",
     "sameAs": ["https://instagram.com/epillab_kg", "https://2gis.kg/osh/firm/70000001066599716"]
   }
   </script>
@@ -34,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header class="bar">
@@ -65,27 +67,27 @@
     </section>
 
     <section id="prices" class="deals">
-      <h2>Комплексы лазер</h2>
+      <h2>Лазер: комплексы</h2>
       <div class="deal-grid deal-grid-4">
         <article class="deal">
           <h3>Подмышки + бикини (глубокое)</h3>
           <p class="price">1 500 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Лазер: подмышки + бикини (глубокое)">Записаться</a>
+          <a class="link" href="#book" data-pick="Подмышки + бикини (глубокое)">Записаться</a>
         </article>
         <article class="deal">
           <h3>Ноги до колен + подмышки + бикини (глубокое)</h3>
           <p class="price">2 900 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Лазер: ноги до колен + подмышки + бикини (глубокое)">Записаться</a>
+          <a class="link" href="#book" data-pick="Ноги до колен + подмышки + бикини (глубокое)">Записаться</a>
         </article>
         <article class="deal">
           <h3>Глубокое бикини + ноги полностью</h3>
           <p class="price">3 000 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Лазер: глубокое бикини + ноги полностью">Записаться</a>
+          <a class="link" href="#book" data-pick="Глубокое бикини + ноги полностью">Записаться</a>
         </article>
         <article class="deal deal-main">
           <h3>Руки до локтя + ноги до колен + бикини + подмышки</h3>
           <p class="price">3 900 <small>сом</small></p>
-          <a class="link" href="#book" data-pick="Лазер: руки до локтя + ноги до колен + бикини + подмышки">Записаться</a>
+          <a class="link" href="#book" data-pick="Руки до локтя + ноги до колен + бикини + подмышки">Записаться</a>
         </article>
       </div>
     </section>
@@ -95,9 +97,9 @@
         <h2>Прайс</h2>
         <img class="services-photo" src="assets/laser.jpg" alt="Процедура лазерной эпиляции ног" width="1000" height="750" loading="lazy">
       </div>
-      <div class="tabs" role="tablist">
-        <button class="tab on" type="button" role="tab" aria-selected="true" data-tab="laser">Лазерная эпиляция</button>
-        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="sugar">Шугаринг</button>
+      <div class="tabs" role="group" aria-label="Вид эпиляции">
+        <button class="tab on" type="button" aria-pressed="true" data-tab="laser">Лазерная эпиляция</button>
+        <button class="tab" type="button" aria-pressed="false" data-tab="sugar">Шугаринг</button>
       </div>
       <ul class="list price-list" data-list="laser"></ul>
       <ul class="list price-list" data-list="sugar" hidden></ul>
@@ -118,31 +120,36 @@
     </section>
     <section id="book" class="book">
       <h2>Запись</h2>
-      <p class="sub">Заполните — откроется WhatsApp с готовым сообщением.</p>
-      <form class="form" data-form>
-        <label>Услуга
-          <select name="service" data-services></select>
-        </label>
-        <label data-master-field hidden>Мастер
-          <select name="master"></select>
-        </label>
-        <div class="row">
-          <label>День
-            <select name="day" data-days></select>
-          </label>
-          <label>Время
-            <select name="time">
-              <option>Утром</option><option>Днём</option><option>Вечером</option>
-            </select>
-          </label>
+      <p class="sub">Выберите процедуры, день и время — заявка уйдёт в WhatsApp студии.</p>
+      <form class="form" data-form novalidate>
+        <div class="steps">
+          <fieldset class="step">
+            <legend><span class="num">1</span>Процедуры <small>можно несколько</small></legend>
+            <div class="seg" role="group" aria-label="Категория" data-cats></div>
+            <div class="chips" role="group" aria-label="Процедуры" data-zones></div>
+          </fieldset>
+          <fieldset class="step" data-master-step hidden>
+            <legend><span class="num">2</span>Мастер</legend>
+            <div class="chips" role="group" aria-label="Мастер" data-master-chips></div>
+          </fieldset>
+          <fieldset class="step">
+            <legend><span class="num" data-step-num>2</span>День и время <small>время Оша</small></legend>
+            <div class="chips scroll" role="group" aria-label="День" data-days></div>
+            <div class="chips times" role="group" aria-label="Время" data-times></div>
+          </fieldset>
+          <fieldset class="step">
+            <legend><span class="num" data-step-num2>3</span>Ваше имя</legend>
+            <input name="name" autocomplete="given-name" placeholder="Например, Айпери" maxlength="40" aria-label="Ваше имя" required enterkeyhint="send">
+          </fieldset>
         </div>
-        <label>Ваше имя
-          <input name="name" autocomplete="given-name" placeholder="Например, Айпери" required maxlength="40">
-        </label>
-        <button class="btn btn-wide" type="submit">Отправить в WhatsApp</button>
+        <aside class="side">
+          <div class="summary" data-summary aria-live="polite"></div>
+          <p class="form-error" data-error role="alert" hidden></p>
+          <button class="btn btn-wide" type="submit">Отправить в WhatsApp</button>
+          <p class="ok" data-ok hidden>Открыли WhatsApp — нажмите там «Отправить». Студия ответит и подтвердит время.</p>
+        </aside>
       </form>
     </section>
-
     <section id="contacts" class="contacts">
       <div class="info">
         <h2>Контакты</h2>
@@ -168,6 +175,7 @@
   </footer>
 
   <a class="dock" href="#book">Записаться</a>
-  <script src="js/main.js?v=5"></script>
+  <div class="toast" data-toast role="status" hidden></div>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

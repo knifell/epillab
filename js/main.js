@@ -1,31 +1,41 @@
 (() => {
   const WA = "996554006560";
+  const OPEN = 9, CLOSE = 22; // часы работы, время Оша
   const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => n.toLocaleString("ru-RU") + " сом";
+  const plural = (n, a, b, c) => { const m = n % 10, h = n % 100; return m === 1 && h !== 11 ? a : m >= 2 && m <= 4 && (h < 10 || h >= 20) ? b : c; };
 
   // Прайс салона (фото прайса от 15.12.2025, прислали 10.12.2026).
-  const LASER_COMBOS = [
-    ["Подмышки + бикини (глубокое)", 1500],
-    ["Ноги до колен + подмышки + бикини (глубокое)", 2900],
-    ["Глубокое бикини + ноги полностью", 3000],
-    ["Руки до локтя + ноги до колен + бикини + подмышки", 3900]
+  const L = (n) => "laser|" + n;
+  const CATS = [
+    { id: "combo", title: "Комплексы", prefix: "Лазер", items: [
+      ["Подмышки + бикини (глубокое)", 1500, [L("Подмышки"), L("Бикини (глубокое)")]],
+      ["Ноги до колен + подмышки + бикини (глубокое)", 2900, [L("Ноги до колен"), L("Подмышки"), L("Бикини (глубокое)")]],
+      ["Глубокое бикини + ноги полностью", 3000, [L("Бикини (глубокое)"), L("Ноги полностью")]],
+      ["Руки до локтя + ноги до колен + бикини + подмышки", 3900, [L("Руки до локтя"), L("Ноги до колен"), L("Бикини (глубокое)"), L("Подмышки")]]] },
+    { id: "laser", title: "Лазер", prefix: "Лазер", items: [
+      ["Подмышки", 700], ["Бикини (глубокое)", 1700], ["Ноги до колен", 1800], ["Ноги полностью", 3000],
+      ["Руки до локтя", 1100], ["Руки полностью", 1800], ["Лицо", 1400], ["Усики", 700], ["Бакенбарды", 700],
+      ["Шея спереди", 800], ["Шея сзади", 1000], ["Ареолы", 700], ["Живот половина", 1500], ["Живот", 2500],
+      ["Спина половина", 1500], ["Спина", 3000], ["Ягодицы", 2000]] },
+    { id: "sugar", title: "Шугаринг", prefix: "Шугаринг", items: [
+      ["Подмышки", 200], ["Бикини", 600], ["Ноги до колен", 699], ["Ноги полностью", 899], ["Руки до локтя", 350],
+      ["Руки полностью", 500], ["Лицо", 799], ["Усики", 200], ["Бакенбарды", 399], ["Живот полоска", 200], ["Живот", 599],
+      ["Грудь", 399], ["Спина половина", 300], ["Спина", 599], ["Ягодицы", 599], ["Затылок", 599]] },
+    { id: "other", title: "Другое", prefix: "", items: [
+      ["Восковая эпиляция", 0], ["Косметология", 0], ["Аппаратный массаж", 0], ["Консультация", 0]] }
   ];
-  const LASER = [
-    ["Подмышки", 700], ["Бикини (глубокое)", 1700], ["Ноги до колен", 1800], ["Ноги полностью", 3000],
-    ["Руки до локтя", 1100], ["Руки полностью", 1800], ["Лицо", 1400], ["Усики", 700], ["Бакенбарды", 700],
-    ["Шея спереди", 800], ["Шея сзади", 1000], ["Ареолы", 700], ["Живот половина", 1500], ["Живот", 2500],
-    ["Спина половина", 1500], ["Спина", 3000], ["Ягодицы", 2000]
-  ];
-  const SUGAR = [
-    ["Подмышки", 200], ["Бикини", 600], ["Ноги до колен", 699], ["Ноги полностью", 899], ["Руки до локтя", 350],
-    ["Руки полностью", 500], ["Лицо", 799], ["Усики", 200], ["Бакенбарды", 399], ["Живот полоска", 200], ["Живот", 599],
-    ["Грудь", 399], ["Спина половина", 300], ["Спина", 599], ["Ягодицы", 599], ["Затылок", 599]
-  ];
-  const OTHER = ["Восковая эпиляция", "Косметология", "Аппаратный массаж", "Консультация"];
+  const key = (cat, name) => cat + "|" + name;
+  const ITEMS = new Map();
+  CATS.forEach((c) => c.items.forEach(([n, p, parts]) => ITEMS.set(key(c.id, n), {
+    k: key(c.id, n), cat: c.id, name: n, price: p, parts: parts || [],
+    label: c.prefix ? c.prefix + ": " + n.charAt(0).toLowerCase() + n.slice(1) : n })));
+  const COMBOS = [...ITEMS.values()].filter((x) => x.parts.length);
 
-  // Мастера (фото прислал салон). name/role/services — заполнить, когда салон напишет имена и кто что делает.
-  // services: начала названий услуг из формы, например ["Лазер"], ["Шугаринг"], ["Косметология"].
+  // Мастера (фото прислал салон). name/role/services — заполнить, когда салон напишет имена.
+  // services: id категорий из CATS: "combo", "laser", "sugar", "other". Без services — мастер для всех услуг.
   const MASTERS = [
     { name: "", role: "", photo: "assets/masters/m1.jpg" },
     { name: "", role: "", photo: "assets/masters/m2.jpg" },
@@ -34,38 +44,203 @@
     { name: "", role: "", photo: "assets/masters/m5.jpg" },
     { name: "", role: "", photo: "assets/masters/m6.jpg" }
   ];
-
-  // --- прайс на странице ---
-  const row = ([n, p]) => `<li><span>${esc(n)}</span><b>${money(p)}</b></li>`;
-  $('[data-list="laser"]').innerHTML = LASER.map(row).join("");
-  $('[data-list="sugar"]').innerHTML = SUGAR.map(row).join("");
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); });
-    document.querySelectorAll("[data-list]").forEach((l) => (l.hidden = l.dataset.list !== t.dataset.tab));
-  }));
-
-  // --- список услуг в форме ---
-  const form = $("[data-form]");
-  const sel = $("[data-services]");
-  const group = (label, items) => {
-    const g = document.createElement("optgroup"); g.label = label;
-    items.forEach((v) => g.append(new Option(v, v))); sel.append(g);
-  };
-  group("Лазер: комплексы", LASER_COMBOS.map(([n, p]) => `Лазер: ${n.toLowerCase()} — ${money(p)}`));
-  group("Лазерная эпиляция", LASER.map(([n, p]) => `Лазер: ${n.toLowerCase()} — ${money(p)}`));
-  group("Шугаринг", SUGAR.map(([n, p]) => `Шугаринг: ${n.toLowerCase()} — ${money(p)}`));
-  group("Другое", OTHER);
-
-  // --- мастера ---
   const named = MASTERS.filter((m) => m.name);
-  const does = (m, service) => !m.services || m.services.some((s) => service.startsWith(s));
-  function fillMasters(keep) {
-    const list = named.filter((m) => does(m, form.service.value));
-    form.master.innerHTML = "";
-    form.master.add(new Option("Любой свободный", "Любой свободный"));
-    list.forEach((m) => form.master.add(new Option(m.name, m.name)));
-    if (keep && list.some((m) => m.name === keep)) form.master.value = keep;
+
+  // ---------- время Оша ----------
+  const oshNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bishkek" }));
+  const WD = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+  const days = Array.from({ length: 14 }, (_, i) => { const d = oshNow(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i); return d; });
+  const dateStr = (d) => `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
+  const dayLabel = (i) => i === 0 ? "Сегодня" : i === 1 ? "Завтра" : WD[days[i].getDay()];
+  function slotsFor(i) {
+    const limit = new Date(oshNow().getTime() + 60 * 60000), out = [];
+    for (let h = OPEN; h < CLOSE; h++) {
+      const t = new Date(days[i]); t.setHours(h, 0, 0, 0);
+      out.push({ t: String(h).padStart(2, "0") + ":00", off: t < limit });
+    }
+    return out;
   }
+
+  // ---------- состояние ----------
+  const state = { picked: new Set(), cat: "combo", master: "Любой", day: null, time: null, note: "" };
+  state.day = days.findIndex((_, i) => slotsFor(i).some((s) => !s.off));
+  const form = $("[data-form]");
+  const total = () => [...state.picked].reduce((s, k) => s + (ITEMS.get(k)?.price || 0), 0);
+
+  // ---------- выбор услуг с учётом комплексов ----------
+  function add(k) {
+    const it = ITEMS.get(k);
+    state.note = "";
+    if (it.parts.length) { // комплекс: убрать отдельные зоны и меньшие комплексы, которые в него входят
+      it.parts.forEach((p) => state.picked.delete(p));
+      COMBOS.forEach((c) => { if (c.k !== k && state.picked.has(c.k) && c.parts.every((p) => it.parts.includes(p))) state.picked.delete(c.k); });
+      // если выбран больший комплекс, который уже включает этот — не добавлять
+      const bigger = COMBOS.find((c) => c.k !== k && state.picked.has(c.k) && it.parts.every((p) => c.parts.includes(p)));
+      if (bigger) { state.note = `Уже входит в «${bigger.name}».`; return; }
+    } else {
+      const inCombo = COMBOS.find((c) => state.picked.has(c.k) && c.parts.includes(k));
+      if (inCombo) { state.note = `«${it.name}» уже входит в комплекс «${inCombo.name}».`; return; }
+    }
+    state.picked.add(k);
+  }
+  function toggle(k, force) {
+    const on = force ?? !state.picked.has(k);
+    on ? add(k) : (state.picked.delete(k), state.note = "");
+    clearError();
+    renderAll();
+  }
+  function suggestion() { // все зоны комплекса выбраны по отдельности → предложить комплекс
+    for (const c of COMBOS) {
+      if (state.picked.has(c.k) || !c.parts.every((p) => state.picked.has(p))) continue;
+      const sep = c.parts.reduce((s, p) => s + ITEMS.get(p).price, 0);
+      if (sep > c.price) return { c, save: sep - c.price };
+    }
+    return null;
+  }
+
+  // ---------- отрисовка ----------
+  function renderPriceLists() {
+    const row = (catId) => ([n, p]) => {
+      const k = key(catId, n), on = state.picked.has(k);
+      return `<li><span>${esc(n)}</span><b>${money(p)}</b>
+        <button type="button" class="add${on ? " on" : ""}" data-add="${esc(k)}" aria-pressed="${on}" aria-label="${on ? "Убрать из записи" : "Добавить в запись"}: ${esc(n)}">${on ? "✓" : "+"}</button></li>`;
+    };
+    $('[data-list="laser"]').innerHTML = CATS[1].items.map(row("laser")).join("");
+    $('[data-list="sugar"]').innerHTML = CATS[2].items.map(row("sugar")).join("");
+  }
+  function renderCats() {
+    $("[data-cats]").innerHTML = CATS.map((c) => {
+      const n = [...state.picked].filter((k) => k.startsWith(c.id + "|")).length;
+      return `<button type="button" class="seg-btn${c.id === state.cat ? " on" : ""}" aria-pressed="${c.id === state.cat}" data-cat="${c.id}">${c.title}${n ? ` <i aria-label="выбрано ${n}">${n}</i>` : ""}</button>`;
+    }).join("");
+  }
+  function renderZones() {
+    const c = CATS.find((x) => x.id === state.cat);
+    $("[data-zones]").innerHTML = c.items.map(([n, p]) => {
+      const k = key(c.id, n), on = state.picked.has(k);
+      return `<button type="button" class="opt${c.id === "combo" ? " wide" : ""}" aria-pressed="${on}" data-zone="${esc(k)}">
+        <span>${esc(n)}</span><small>${p ? money(p) : "цена в WhatsApp"}</small></button>`;
+    }).join("");
+  }
+  const doesAll = (m) => !m.services || [...state.picked].every((k) => m.services.includes(k.split("|")[0]));
+  function renderMasters() {
+    if (!named.length) return;
+    const list = named.filter(doesAll);
+    if (state.master !== "Любой" && !list.some((m) => m.name === state.master)) state.master = "Любой";
+    $("[data-master-chips]").innerHTML = [`<button type="button" class="opt person" aria-pressed="${state.master === "Любой"}" data-master-pick="Любой"><span class="ava any">★</span><span>Любой свободный</span></button>`]
+      .concat(list.map((m) => `<button type="button" class="opt person" aria-pressed="${state.master === m.name}" data-master-pick="${esc(m.name)}">
+        <img class="ava" src="${esc(m.photo)}" alt="" width="40" height="40"><span>${esc(m.name)}${m.role ? `<small>${esc(m.role)}</small>` : ""}</span></button>`)).join("");
+  }
+  function renderDays() {
+    $("[data-days]").innerHTML = days.map((d, i) => {
+      const full = slotsFor(i).every((s) => s.off);
+      return `<button type="button" class="opt day" aria-pressed="${state.day === i}" data-day="${i}" ${full ? "disabled" : ""} aria-label="${dayLabel(i)}, ${dateStr(d)}"><small>${dayLabel(i)}</small><span>${dateStr(d)}</span></button>`;
+    }).join("");
+  }
+  function renderTimes() {
+    const box = $("[data-times]");
+    if (state.day < 0 || state.day === null) { box.innerHTML = `<p class="hint">Выберите день</p>`; return; }
+    const free = slotsFor(state.day).filter((s) => !s.off);
+    if (state.time && !free.some((s) => s.t === state.time)) state.time = null;
+    box.innerHTML = free.length
+      ? free.map((s) => `<button type="button" class="opt time" aria-pressed="${state.time === s.t}" data-time="${s.t}">${s.t}</button>`).join("")
+      : `<p class="hint">На этот день мест нет — выберите другой</p>`;
+  }
+  function renderSummary() {
+    const box = $("[data-summary]"), list = [...state.picked].map((k) => ITEMS.get(k));
+    const sug = suggestion(), sum = total(), free = list.some((x) => !x.price);
+    box.innerHTML = `<p class="sum-title">Ваша запись</p>` + (list.length
+      ? `<ul>${list.map((x) => `<li><span>${esc(x.label)}</span><b>${x.price ? money(x.price) : "—"}</b><button type="button" class="x" data-remove="${esc(x.k)}" aria-label="Убрать: ${esc(x.label)}">×</button></li>`).join("")}</ul>`
+        + (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "")
+        + (sug ? `<div class="tip"><span>Комплексом «${esc(sug.c.name)}» дешевле на ${money(sug.save)}</span><button type="button" class="btn btn-sm" data-swap="${esc(sug.c.k)}">Заменить</button></div>` : "")
+        + `<p class="sum"><span>Итого</span><b>${sum ? money(sum) : "подскажем в WhatsApp"}</b></p>`
+        + (sum && free ? `<p class="hint small">Цену остальных услуг подскажем в WhatsApp.</p>` : "")
+      : (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "") + `<p class="hint">Пока ничего не выбрано — отметьте процедуры слева.</p>`);
+    updateDock();
+  }
+  const dock = $(".dock"), toast = $("[data-toast]");
+  function updateDock() {
+    if (!dock) return;
+    const n = state.picked.size, sum = total();
+    dock.textContent = n ? `Записаться · ${n} ${plural(n, "услуга", "услуги", "услуг")}${sum ? " · " + money(sum) : ""}` : "Записаться";
+  }
+  let toastT;
+  function showToast(text) {
+    if (!toast) return;
+    toast.textContent = text; toast.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => (toast.hidden = true), 2600);
+  }
+  function renderAll() { renderCats(); renderZones(); renderMasters(); renderPriceLists(); renderSummary(); }
+
+  // ---------- ошибки ----------
+  const errBox = $("[data-error]");
+  function clearError() { errBox.textContent = ""; errBox.hidden = true; $$(".step.need").forEach((s) => s.classList.remove("need")); }
+  function fail(msg, el) {
+    clearError();
+    const step = el.closest(".step");
+    step.classList.add("need");
+    step.append(errBox); errBox.textContent = msg; errBox.hidden = false;
+    step.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- события (фокус сохраняется после перерисовки) ----------
+  const ATTRS = ["cat", "zone", "add", "masterPick", "day", "time"];
+  const attrName = (a) => "data-" + a.replace(/[A-Z]/g, (m) => "-" + m.toLowerCase());
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("button, a");
+    if (!t) return;
+    const d = t.dataset;
+    const keep = ATTRS.find((a) => d[a] !== undefined);
+    const keepSel = keep ? `[${attrName(keep)}="${CSS.escape(d[keep])}"]` : null;
+    if (d.tab) {
+      $$(".tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-pressed", x === t); });
+      $$("[data-list]").forEach((l) => (l.hidden = l.dataset.list !== d.tab));
+    }
+    else if (d.cat) { state.cat = d.cat; renderCats(); renderZones(); }
+    else if (d.zone) toggle(d.zone);
+    else if (d.remove) { toggle(d.remove, false); $("[data-summary] .x, [data-zones] .opt")?.focus(); }
+    else if (d.swap) { toggle(d.swap, true); showToast("Заменили на комплекс"); }
+    else if (d.add) {
+      const was = state.picked.has(d.add); toggle(d.add);
+      const now = state.picked.has(d.add);
+      if (now) { state.cat = d.add.split("|")[0]; renderCats(); renderZones(); }
+      const n = state.picked.size, sum = total();
+      showToast(now ? `Добавлено · ${n} ${plural(n, "услуга", "услуги", "услуг")}${sum ? " · " + money(sum) : ""}` : was && !now ? "Убрано из записи" : state.note);
+    }
+    else if (d.masterPick) { state.master = d.masterPick; renderMasters(); }
+    else if (d.day !== undefined) { state.day = +d.day; clearError(); renderDays(); renderTimes(); }
+    else if (d.time) { state.time = d.time; clearError(); renderTimes(); }
+    else if (d.pick) { const k = key("combo", d.pick); if (ITEMS.has(k)) { toggle(k, true); state.cat = "combo"; renderCats(); renderZones(); } }
+    else if (d.masterBook) { state.master = d.masterBook; renderMasters(); }
+    if (keepSel && document.activeElement === document.body) $(keepSel)?.focus({ preventScroll: true });
+  });
+  form.name.addEventListener("input", clearError);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    if (!state.picked.size) return fail("Выберите хотя бы одну процедуру.", $("[data-zones]"));
+    if (state.day === null || state.day < 0) return fail("Выберите день.", $("[data-days]"));
+    if (!state.time) return fail("Выберите время.", $("[data-times]"));
+    if (slotsFor(state.day).find((s) => s.t === state.time)?.off) { state.time = null; renderDays(); renderTimes(); return fail("Это время уже прошло — выберите другое.", $("[data-times]")); }
+    if (!name) { fail("Напишите ваше имя.", form.name); form.name.focus(); return; }
+    clearError();
+    const list = [...state.picked].map((k) => ITEMS.get(k)), d = days[state.day], sum = total();
+    const msg = [
+      "Здравствуйте! Хочу записаться в Epillab.", "",
+      ...list.map((x) => `• ${x.label}${x.price ? " — " + money(x.price) : ""}`),
+      ...(sum ? [`Итого: ${money(sum)}`] : []), "",
+      ...(named.length ? [`Мастер: ${state.master}`] : []),
+      `Когда: ${WD[d.getDay()]}, ${dateStr(d)}, ${state.time}`,
+      `Имя: ${name}`
+    ].join("\n");
+    const url = `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
+    const w = window.open(url, "_blank");
+    if (w) w.opener = null; else location.href = url;
+    $("[data-ok]").hidden = false;
+  });
+
+  // ---------- мастера на странице ----------
   if (MASTERS.length) {
     $("#masters").hidden = false;
     $("[data-masters-link]").hidden = false;
@@ -74,51 +249,23 @@
         <img src="${esc(m.photo)}" alt="${esc(m.name || "Мастер Epillab")}" loading="lazy" width="640" height="800">
         ${m.name ? `<h3>${esc(m.name)}</h3>` : ""}
         ${m.role ? `<p>${esc(m.role)}</p>` : ""}
-        ${m.name ? `<a class="link" href="#book" data-master="${esc(m.name)}">Записаться к мастеру</a>` : ""}
+        ${m.name ? `<a class="link" href="#book" data-master-book="${esc(m.name)}">Записаться к мастеру</a>` : ""}
       </article>`).join("");
   }
   if (named.length) {
-    $("[data-master-field]").hidden = false;
-    fillMasters();
-    form.service.addEventListener("change", () => fillMasters(form.master.value));
-    document.querySelectorAll("[data-master]").forEach((a) => a.addEventListener("click", () => {
-      const m = named.find((x) => x.name === a.dataset.master);
-      if (m && !does(m, form.service.value)) {
-        const opt = [...form.service.options].find((o) => does(m, o.value));
-        if (opt) form.service.value = opt.value;
-      }
-      fillMasters(a.dataset.master);
-    }));
+    $("[data-master-step]").hidden = false;
+    $("[data-step-num]").textContent = "3";
+    $("[data-step-num2]").textContent = "4";
   }
 
-  // «Записаться» у комплекса выбирает его в форме
-  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", () => {
-    const opt = [...form.service.options].find((o) => o.value.toLowerCase().startsWith(a.dataset.pick.toLowerCase()));
-    if (opt) form.service.value = opt.value;
-    if (named.length) fillMasters(form.master.value);
-  }));
-
-  // Нижняя кнопка — только после первого экрана
-  const dock = $(".dock"), hero = $(".hero");
+  // Нижняя кнопка — после первого экрана и пока не видна форма
+  const hero = $(".hero");
   if (dock && hero && "IntersectionObserver" in window) {
-    new IntersectionObserver(([e]) => dock.classList.toggle("show", !e.isIntersecting)).observe(hero);
+    let heroIn = true, bookIn = false;
+    const sync = () => dock.classList.toggle("show", !heroIn && !bookIn);
+    new IntersectionObserver(([e]) => { heroIn = e.isIntersecting; sync(); }).observe(hero);
+    new IntersectionObserver(([e]) => { bookIn = e.isIntersecting; sync(); }, { threshold: 0.15 }).observe($("#book"));
   } else if (dock) dock.classList.add("show");
 
-  // Дни: сегодня + 6
-  const wd = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
-  const daySel = $("[data-days]");
-  for (let i = 0; i < 7; i++) {
-    const d = new Date(); d.setDate(d.getDate() + i);
-    const label = i === 0 ? "Сегодня" : i === 1 ? "Завтра" : `${wd[d.getDay()]}, ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, "0")}`;
-    daySel.add(new Option(label, label));
-  }
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = form.name.value.trim();
-    if (!name) { form.name.focus(); return; }
-    const master = named.length ? `\nМастер: ${form.master.value}` : "";
-    const msg = `Здравствуйте! Хочу записаться.\nУслуга: ${form.service.value}${master}\nДень: ${form.day.value}, ${form.time.value.toLowerCase()}\nИмя: ${name}`;
-    window.open(`https://wa.me/${WA}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  });
+  renderAll(); renderDays(); renderTimes();
 })();
