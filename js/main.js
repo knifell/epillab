@@ -4,10 +4,19 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
   // Мастера: добавлять сюда, когда салон пришлёт фото и имена (фото — в assets/masters/).
-  // Пример: { name: "Айгерим", role: "Лазерная эпиляция", photo: "assets/masters/aigerim.jpg" }
+  // services — какие пункты из списка «Услуга» в форме делает мастер (по началу названия: "Лазер", "Акция", "Шугаринг", "Косметология"...).
+  // Пример: { name: "Айгерим", role: "Лазерная эпиляция", photo: "assets/masters/aigerim.jpg", services: ["Лазер", "Акция"] }
   const MASTERS = [];
 
   const form = $("[data-form]");
+  const does = (m, service) => !m.services || m.services.some((s) => service.startsWith(s));
+  function fillMasters(keep) {
+    const list = MASTERS.filter((m) => does(m, form.service.value));
+    form.master.innerHTML = "";
+    form.master.add(new Option("Любой свободный", "Любой свободный"));
+    list.forEach((m) => form.master.add(new Option(m.name, m.name)));
+    if (keep && list.some((m) => m.name === keep)) form.master.value = keep;
+  }
   if (MASTERS.length) {
     $("#masters").hidden = false;
     $("[data-masters-link]").hidden = false;
@@ -18,11 +27,18 @@
         <p>${esc(m.role)}</p>
         <a class="link" href="#book" data-master="${esc(m.name)}">Записаться к мастеру</a>
       </article>`).join("");
-    const field = $("[data-master-field]");
-    field.hidden = false;
-    form.master.add(new Option("Любой свободный", "Любой свободный"));
-    MASTERS.forEach((m) => form.master.add(new Option(m.name, m.name)));
-    document.querySelectorAll("[data-master]").forEach((a) => a.addEventListener("click", () => { form.master.value = a.dataset.master; }));
+    $("[data-master-field]").hidden = false;
+    fillMasters();
+    form.service.addEventListener("change", () => fillMasters(form.master.value));
+    document.querySelectorAll("[data-master]").forEach((a) => a.addEventListener("click", () => {
+      const m = MASTERS.find((x) => x.name === a.dataset.master);
+      // выбрать первую услугу, которую делает мастер, затем его самого
+      if (m && !does(m, form.service.value)) {
+        const opt = [...form.service.options].find((o) => does(m, o.value));
+        if (opt) form.service.value = opt.value;
+      }
+      fillMasters(a.dataset.master);
+    }));
   }
 
   // Нижняя кнопка — только после первого экрана
@@ -41,7 +57,10 @@
   }
 
   // «Записаться» у акции выбирает услугу
-  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", () => { form.service.value = a.dataset.pick; }));
+  document.querySelectorAll("[data-pick]").forEach((a) => a.addEventListener("click", () => {
+    form.service.value = a.dataset.pick;
+    if (MASTERS.length) fillMasters(form.master.value);
+  }));
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
