@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 640" role="img" aria-label="Нежная лазерная эпиляция: аппарат касается руки">
+<defs>
+<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#e7fbf5"/><stop offset="1" stop-color="#eef1f0"/>
+</linearGradient>
+<radialGradient id="halo" cx=".5" cy=".42" r=".6">
+<stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#e7fbf5" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#f6d9c6"/><stop offset=".6" stop-color="#f1cdb6"/><stop offset="1" stop-color="#eec1a6"/>
+</linearGradient>
+<linearGradient id="neck" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#e0a98c"/><stop offset=".55" stop-color="#eec1a6"/><stop offset="1" stop-color="#f6d9c6"/>
+</linearGradient>
+<linearGradient id="arm" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f8e0d0"/><stop offset=".45" stop-color="#f3d0bb"/><stop offset="1" stop-color="#e3ad91"/>
+</linearGradient>
+<linearGradient id="upper" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#e6b498"/><stop offset=".45" stop-color="#f4d3bf"/><stop offset="1" stop-color="#eec1a6"/>
+</linearGradient>
+<linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#1d4744"/><stop offset="1" stop-color="#0e2a2a"/>
+</linearGradient>
+<linearGradient id="towel" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e7fbf5"/><stop offset="1" stop-color="#bfeee0"/>
+</linearGradient>
+<linearGradient id="device" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#dfe5e3"/><stop offset=".35" stop-color="#ffffff"/><stop offset=".7" stop-color="#f4f7f6"/><stop offset="1" stop-color="#cfd8d5"/>
+</linearGradient>
+<linearGradient id="deviceHead" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#2fbfa0"/><stop offset=".45" stop-color="#5fe3c4"/><stop offset="1" stop-color="#2fbfa0"/>
+</linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#ffffff" stop-opacity=".95"/><stop offset=".25" stop-color="#5fe3c4" stop-opacity=".7"/><stop offset="1" stop-color="#5fe3c4" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="bub" cx=".35" cy=".3" r=".7">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e7fbf5" stop-opacity=".55"/><stop offset="1" stop-color="#5fe3c4" stop-opacity=".25"/>
+</radialGradient>
+<filter id="blur8" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter>
+<filter id="blur4" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="blur2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+<filter id="neon" x="-20%" y="-20%" width="140%" height="140%">
+<feGaussianBlur in="SourceGraphic" stdDeviation="7" result="b"/>
+<feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<clipPath id="armClip"><path d="M226 314C190 306 160 326 154 370 150 410 156 452 166 486 174 520 198 540 228 542 330 548 470 572 600 584V542C470 530 340 504 268 488 256 486 250 480 248 470 244 446 242 420 244 400 246 360 240 330 226 314Z"/></clipPath>
+</defs>
+<style>
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 3.2s ease-in-out infinite}
+.ring{transform-box:fill-box;transform-origin:center;animation:ring 3.2s ease-out infinite;opacity:0}
+.ring2{animation-delay:1.06s}.ring3{animation-delay:2.13s}
+.float{animation:float 6s ease-in-out infinite}
+.f2{animation-duration:7.5s;animation-delay:-2s}.f3{animation-duration:5.2s;animation-delay:-4s}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:tw 2.8s ease-in-out infinite}
+.t2{animation-delay:-1.4s}
+.neonFlick{animation:nf 5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.75;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes ring{0%{opacity:.8;transform:scale(.35)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes tw{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+@keyframes nf{0%,100%{opacity:1}50%{opacity:.82}}
+@media (prefers-reduced-motion:reduce){.pulse,.ring,.float,.twinkle,.neonFlick{animation:none}.ring{opacity:.35}}
+</style>
+
+<!-- neon arch wall -->
+<path d="M70 640V290A230 230 0 0 1 530 290V640Z" fill="url(#wall)"/>
+<ellipse cx="300" cy="300" rx="230" ry="260" fill="url(#halo)"/>
+<g class="neonFlick">
+<path d="M92 640V292A208 208 0 0 1 508 292V640" fill="none" stroke="#5fe3c4" stroke-width="5" stroke-linecap="round" filter="url(#neon)"/>
+<path d="M92 640V292A208 208 0 0 1 508 292V640" fill="none" stroke="#e7fbf5" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+</g>
+<circle cx="470" cy="150" r="34" fill="#5fe3c4" opacity=".18"/>
+<circle cx="470" cy="150" r="20" fill="#5fe3c4" opacity=".22"/>
+
+<!-- soft shadow of figure on wall -->
+<path d="M150 640V390C150 330 190 300 230 300 270 300 330 320 380 360L410 640Z" fill="#2fbfa0" opacity=".12" filter="url(#blur8)" transform="translate(-14 6)"/>
+
+<g transform="translate(0 34)">
+<!-- neck + head skin -->
+<path d="M250 90C292 86 318 112 318 146L326 169C328 175 325 178 319 179 320 186 318 190 314 192 317 196 316 201 311 203 312 212 306 220 296 222 284 226 278 232 276 242 277 254 286 266 306 276L210 278C220 258 222 236 216 212 196 182 200 120 250 90Z" fill="url(#neck)"/>
+<!-- face light -->
+<path d="M262 104C296 104 312 126 312 150L318 168C300 166 292 186 296 214 284 220 274 214 270 196 262 160 254 124 262 104Z" fill="#f6d9c6" opacity=".9" filter="url(#blur4)"/>
+<!-- jaw shadow under chin -->
+<path d="M246 214C262 226 280 228 296 222 286 230 278 236 276 246 266 238 254 228 246 214Z" fill="#e0a98c" opacity=".55" filter="url(#blur2)"/>
+<path d="M294 221C280 222 266 214 258 198" fill="none" stroke="#e0a98c" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+<!-- closed eye + brow -->
+<path d="M282 150C287 155 294 156 300 152" fill="none" stroke="#0e2a2a" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M284 154l-3 4M289 156l-2 4.5M294 156l-1 4.5" stroke="#0e2a2a" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M280 137C288 133 298 133 306 137" fill="none" stroke="#0e2a2a" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+<!-- lips & cheek -->
+<path d="M312 192C315 194 316 197 312 199" fill="none" stroke="#c98a72" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="292" cy="182" rx="12" ry="7" fill="#e89a86" opacity=".35" filter="url(#blur2)"/>
+
+<!-- hair -->
+<circle cx="198" cy="106" r="32" fill="url(#hair)"/>
+<path d="M186 84C196 78 210 80 218 88" fill="none" stroke="#2fbfa0" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+<path d="M250 82C292 78 320 104 320 144 304 120 284 112 266 118 252 124 244 140 242 158 236 180 230 200 222 220 214 226 206 222 202 212 194 184 194 150 196 140 200 110 220 86 250 82Z" fill="url(#hair)"/>
+<path d="M262 92C286 92 304 104 312 122" fill="none" stroke="#2fbfa0" stroke-width="2.4" stroke-linecap="round" opacity=".5"/>
+<path d="M228 104C220 130 218 170 222 206" fill="none" stroke="#2fbfa0" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>
+<!-- ear -->
+<path d="M252 156C262 154 266 166 262 176 260 184 254 186 250 182 246 172 246 162 252 156Z" fill="#eec1a6"/>
+<path d="M254 164C259 164 260 172 256 176" fill="none" stroke="#e0a98c" stroke-width="1.6" stroke-linecap="round"/>
+<circle cx="256" cy="190" r="3" fill="#5fe3c4"/>
+</g>
+
+<!-- torso (behind towel) -->
+<path d="M212 302C192 306 176 316 168 334 162 352 160 372 160 392V640H390L374 362C358 332 334 310 304 304Z" fill="url(#skin)"/>
+<!-- collarbone -->
+<path d="M258 324C282 320 306 326 330 338" fill="none" stroke="#e0a98c" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+<!-- neck shadow on shoulders -->
+<path d="M214 302C238 314 274 316 304 304 292 318 262 328 230 322Z" fill="#e0a98c" opacity=".45" filter="url(#blur4)"/>
+
+<!-- towel -->
+<path d="M160 384C200 362 300 350 386 354 394 430 398 540 404 640H160Z" fill="url(#towel)"/>
+<path d="M160 384C200 362 300 350 386 354L388 374C300 368 210 378 160 402Z" fill="#ffffff"/>
+<path d="M160 402C210 378 300 368 388 374" fill="none" stroke="#5fe3c4" stroke-width="3" opacity=".7"/>
+<path d="M330 372C334 410 336 440 344 470" fill="none" stroke="#2fbfa0" stroke-width="2" stroke-linecap="round" opacity=".3"/>
+<path d="M352 378C356 420 362 480 370 560" fill="none" stroke="#2fbfa0" stroke-width="2" stroke-linecap="round" opacity=".22"/>
+<path d="M296 376C300 400 300 420 306 444" fill="none" stroke="#2fbfa0" stroke-width="1.6" stroke-linecap="round" opacity=".22"/>
+
+<!-- shadow of arm on towel -->
+<path d="M172 528C200 562 260 572 330 572L600 604V574L262 542Z" fill="#2fbfa0" opacity=".28" filter="url(#blur8)"/>
+
+<!-- arm (one shape: rounded shoulder cap, soft elbow, tapered forearm) -->
+<path d="M226 314C190 306 160 326 154 370 150 410 156 452 166 486 174 520 198 540 228 542 330 548 470 572 600 584V542C470 530 340 504 268 488 256 486 250 480 248 470 244 446 242 420 244 400 246 360 240 330 226 314Z" fill="url(#arm)"/>
+<!-- upper arm side shading -->
+<g clip-path="url(#armClip)">
+<path d="M160 340C150 400 158 460 176 500" fill="none" stroke="#e0a98c" stroke-width="16" opacity=".55" filter="url(#blur8)"/>
+<path d="M276 498C380 512 480 532 600 552" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity=".55" filter="url(#blur4)"/>
+<path d="M214 540C330 552 460 572 600 584" fill="none" stroke="#e0a98c" stroke-width="12" opacity=".55" filter="url(#blur4)"/>
+<ellipse cx="196" cy="350" rx="18" ry="32" fill="#ffffff" opacity=".5" filter="url(#blur8)"/>
+</g>
+<!-- elbow crease -->
+<path d="M249 474C254 482 261 486 270 488" fill="none" stroke="#e0a98c" stroke-width="2" stroke-linecap="round" opacity=".7"/>
+
+<!-- laser contact: soft light spot on skin -->
+<g clip-path="url(#armClip)">
+<g transform="translate(446 522) rotate(9)">
+<ellipse class="pulse" rx="110" ry="34" fill="url(#glow)" opacity=".8" filter="url(#blur4)"/>
+<ellipse class="ring" rx="80" ry="26" fill="url(#glow)"/>
+<ellipse class="ring ring2" rx="80" ry="26" fill="url(#glow)"/>
+<ellipse class="pulse" rx="38" ry="13" fill="url(#glow)"/><ellipse rx="16" ry="6" fill="#ffffff" opacity=".85" filter="url(#blur2)"/>
+</g>
+</g>
+<!-- laser handpiece -->
+<path d="M566 308C558 270 572 238 600 228" fill="none" stroke="#0e2a2a" stroke-width="7" stroke-linecap="round" opacity=".85"/>
+<g transform="translate(446 516) rotate(30)">
+<ellipse cx="6" cy="-120" rx="30" ry="120" fill="#0e2a2a" opacity=".14" filter="url(#blur8)" transform="translate(16 6)"/>
+<!-- body -->
+<path d="M-23 -60C-26 -120 -24 -190 -18 -232 -14 -246 14 -246 18 -232 24 -190 26 -120 23 -60Z" fill="url(#device)"/>
+<rect x="-21" y="-180" width="42" height="7" rx="3.5" fill="#5fe3c4"/>
+<rect x="-6" y="-150" width="12" height="40" rx="6" fill="#eef1f0" stroke="#cfd8d5"/>
+<circle cx="0" cy="-138" r="3" fill="#2fbfa0"/>
+<!-- neck -->
+<path d="M-23 -60H23L18 -30H-18Z" fill="#0e2a2a"/>
+<!-- head -->
+<path d="M-18 -30H18L15 -6C14 -1 10 2 6 2H-6C-10 2 -14 -1 -15 -6Z" fill="url(#deviceHead)"/>
+<rect x="-12" y="-1" width="24" height="5" rx="2" fill="#ffffff" opacity=".95"/>
+<path d="M-12 -26V-10" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+<path d="M-16 -226C-20 -180 -20 -110 -17 -66" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+</g>
+<!-- tip spark -->
+<ellipse class="pulse" cx="446" cy="519" rx="16" ry="6" fill="#ffffff" filter="url(#blur2)"/>
+
+<!-- bubbles -->
+<g class="float"><circle cx="118" cy="230" r="18" fill="url(#bub)" stroke="#5fe3c4" stroke-opacity=".5"/></g>
+<g class="float f2"><circle cx="400" cy="250" r="11" fill="url(#bub)" stroke="#5fe3c4" stroke-opacity=".5"/></g>
+<g class="float f3"><circle cx="500" cy="612" r="13" fill="url(#bub)" stroke="#5fe3c4" stroke-opacity=".5"/></g>
+<g class="float f2"><circle cx="96" cy="470" r="9" fill="url(#bub)" stroke="#5fe3c4" stroke-opacity=".5"/></g>
+<g class="float f3"><circle cx="372" cy="150" r="7" fill="url(#bub)" stroke="#5fe3c4" stroke-opacity=".5"/></g>
+
+<!-- sparkles -->
+<path class="twinkle" d="M530 470l4 11 11 4-11 4-4 11-4-11-11-4 11-4z" fill="#ffffff" stroke="#5fe3c4" stroke-width="1.5" stroke-linejoin="round"/>
+<path class="twinkle t2" d="M360 438l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#5fe3c4"/>
+<path class="twinkle t2" d="M440 330l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffffff" stroke="#5fe3c4" stroke-width="1.2" stroke-linejoin="round"/>
+<path class="twinkle" d="M136 300l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#2fbfa0" opacity=".8"/>
+</svg>

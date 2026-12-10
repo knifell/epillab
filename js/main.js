@@ -2,6 +2,12 @@
   const WA = "996554006560";
   const $ = (s, r = document) => r.querySelector(s);
 
+  // Нижняя кнопка — только после первого экрана
+  const dock = $(".dock"), hero = $(".hero");
+  if (dock && hero && "IntersectionObserver" in window) {
+    new IntersectionObserver(([e]) => dock.classList.toggle("show", !e.isIntersecting)).observe(hero);
+  } else if (dock) dock.classList.add("show");
+
   // Вкладки услуг
   document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
     document.querySelectorAll(".tab").forEach((x) => { x.classList.toggle("on", x === t); x.setAttribute("aria-selected", x === t); });
