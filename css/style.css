@@ -76,10 +76,20 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 56px 20px; }
 .list b { white-space: nowrap; font-weight: 600; }
 .note { color: var(--muted); font-size: 15px; margin-top: 14px; }
 
+.deal-grid-4 { grid-template-columns: repeat(4, 1fr); }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.tab { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid #8fdcc6; background: transparent;
+  font: 600 15px Onest, sans-serif; color: var(--ink); cursor: pointer; }
+.tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+.tab:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.price-list { columns: 2; column-gap: 0; }
+.price-list li { break-inside: avoid; }
+
 /* Мастера */
-.master-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.master-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+@media (max-width: 1080px) { .master-grid { grid-template-columns: repeat(3, 1fr); } }
 .master { background: #fff; border: 1px solid var(--mint-line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
-.master img { aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; margin-bottom: 8px; }
+.master img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; margin-bottom: 8px; flex: none; }
 .master p { color: var(--muted); font-size: 15px; margin-bottom: 8px; }
 
 /* Обучение */
@@ -125,7 +135,10 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 56px 20px; }
   .hero h1 { font-size: 50px; }
   .lead { font-size: 18px; margin: 14px 0 24px; }
   .cta .btn { flex: 1; }
-  .deal-grid, .svc-cols, .contacts { grid-template-columns: 1fr; }
+  .deal-grid, .deal-grid-4, .svc-cols, .contacts { grid-template-columns: 1fr; }
+  .price-list { columns: 1; }
+  .master-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .master { padding: 8px; }
   .deal { min-height: 0; }
   .deal .price { font-size: 34px; }
   .services-head { flex-direction: column; align-items: stretch; }
