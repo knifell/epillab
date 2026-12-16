@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --ink: #0e2a2a;        /* тёмный бирюзовый — текст, тёмные блоки */
   --ink-2: #16403f;
   --mint: #5fe3c4;       /* фирменная мята с вывески — кнопки */
@@ -87,11 +87,13 @@ section { max-width: var(--wrap); margin: 0 auto; padding: 56px 20px; }
 .price-list li { break-inside: avoid; }
 
 /* Мастера */
-.master-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
-@media (max-width: 1080px) { .master-grid { grid-template-columns: repeat(3, 1fr); } }
+.master-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+@media (max-width: 1080px) { .master-grid { grid-template-columns: repeat(2, 1fr); } }
 .master { background: #fff; border: 1px solid var(--mint-line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 6px; }
 .master img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 16px; margin-bottom: 8px; flex: none; }
 .master p { color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+.master-ph { aspect-ratio: 4 / 5; border-radius: 16px; margin-bottom: 8px; background: var(--mint-soft); display: grid; place-items: center;
+  font: 700 56px Unbounded, sans-serif; color: var(--mint); }
 
 /* Обучение */
 .school { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;

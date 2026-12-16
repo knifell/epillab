@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   const WA = "996554006560";
   const OPEN = 9, CLOSE = 22; // часы работы, время Оша
   const $ = (s, r = document) => r.querySelector(s);
@@ -36,13 +36,14 @@
     label: c.prefix ? c.prefix + ": " + n.charAt(0).toLowerCase() + n.slice(1) : n })));
   const COMBOS = [...ITEMS.values()].filter((x) => x.parts.length);
 
-  // Длительность лазера в минутах (прислал салон 16.12). Нет в списке — время не показываем, уточняем у салона.
+  // Длительность лазера в минутах (прислал салон 16.12): эти зоны — по списку, любой комплекс — 25 мин,
+  // остальные зоны лазера — по 25 мин. Шугаринг и «Другое» — время не показываем.
   const MIN = { "Бикини (глубокое)": 10, "Подмышки": 5, "Руки полностью": 15, "Ноги до колен": 15,
     "Живот": 15, "Спина": 15, "Ягодицы": 15, "Лицо": 15, "Бакенбарды": 5 };
   function minsOf(x) {
-    const zones = x.parts.length ? x.parts.map((p) => p.split("|")[1]) : x.cat === "laser" ? [x.name] : [];
-    if (!zones.length || zones.some((z) => !(z in MIN))) return null;
-    return zones.reduce((s, z) => s + MIN[z], 0);
+    if (x.parts.length) return 25;
+    if (x.cat === "laser") return MIN[x.name] ?? 25;
+    return null;
   }
   function duration() { // сумма, если время известно для всех выбранных
     const list = [...state.picked].map((k) => ITEMS.get(k));
@@ -53,15 +54,30 @@
 
   // Мастера (фото прислал салон). name/role/services — заполнить, когда салон напишет имена.
   // services: id категорий из CATS: "combo", "laser", "sugar", "other". Без services — мастер для всех услуг.
+  // График от салона 16.12. from/to — часы (16.5 = 16:30), days — дни недели (0 = вс), без days — каждый день.
+  // photo — когда салон подпишет, кто на каком фото (assets/masters/m1…m6). Без фото — буква имени.
   const MASTERS = [
-    { name: "", role: "", photo: "assets/masters/m1.jpg" },
-    { name: "", role: "", photo: "assets/masters/m2.jpg" },
-    { name: "", role: "", photo: "assets/masters/m3.jpg" },
-    { name: "", role: "", photo: "assets/masters/m4.jpg" },
-    { name: "", role: "", photo: "assets/masters/m5.jpg" },
-    { name: "", role: "", photo: "assets/masters/m6.jpg" }
+    { name: "Айнагуль", branch: "Анар 15в", from: 9, to: 16, photo: "assets/masters/ainagul.jpg" },
+    { name: "Айнура", branch: "Анар 15в", from: 16, to: 22, photo: "assets/masters/m3.jpg" },
+    { name: "Сезим", branch: "Анар 15в", from: 9, to: 22, photo: "assets/masters/sezim.jpg" },
+    { name: "Зыйнат", branch: "Шекер, Заднепровская", from: 9, to: 22, days: [0, 1, 2, 3, 6], photo: "assets/masters/m1.jpg" },
+    { name: "Арина", branch: "Шекер, Заднепровская", from: 9, to: 16, photo: "assets/masters/m2.jpg" },
+    { name: "Бактыгуль", branch: "Шекер, Заднепровская", sched: { 5: [17, 22], 6: [9, 22], 0: [9, 22] },
+      note: "пт 17:00–22:00, сб–вс 9:00–22:00", photo: "assets/masters/m4.jpg" },
+    { name: "Айзирек", branch: "Шекер, Заднепровская", from: 10, to: 18, photo: "assets/masters/m5.jpg" },
+    { name: "Каныкей", branch: "Шекер, Заднепровская", from: 16.5, to: 22, days: [1, 4, 6], photo: "assets/masters/m6.jpg" }
   ];
+  const hm = (x) => `${Math.floor(x)}:${x % 1 ? "30" : "00"}`;
+  const DAYN = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  // sched — разные часы по дням {день: [с, до]}; иначе from/to + days. Дни Зыйнат — «кроме чт и пт».
+  MASTERS.forEach((m) => {
+    if (!m.sched) { m.sched = {}; for (let d = 0; d < 7; d++) if (!m.days || m.days.includes(d)) m.sched[d] = [m.from, m.to]; }
+    const dd = m.days && m.days.length === 5 ? "кроме " + [0, 1, 2, 3, 4, 5, 6].filter((d) => !m.days.includes(d)).map((d) => DAYN[d]).join(" и ")
+      : m.days ? m.days.map((d) => DAYN[d]).join(", ") : "";
+    m.role = `Филиал ${m.branch} · ` + (m.note || `${hm(m.from)}–${hm(m.to)}${dd ? " (" + dd + ")" : ""}`);
+  });
   const named = MASTERS.filter((m) => m.name);
+  const ava = (m, cls) => m.photo ? `<img class="${cls}" src="${esc(m.photo)}" alt="" width="40" height="40">` : `<span class="${cls} any">${esc(m.name[0])}</span>`;
 
   // ---------- время Оша ----------
   const oshNow = () => new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Bishkek" }));
@@ -71,7 +87,11 @@
   const dayLabel = (i) => i === 0 ? "Сегодня" : i === 1 ? "Завтра" : WD[days[i].getDay()];
   function slotsFor(i) {
     const limit = new Date(oshNow().getTime() + 60 * 60000), out = [];
+    const m = typeof state !== "undefined" && named.find((x) => x.name === state.master);
+    const wh = m && m.sched[days[i].getDay()];
+    if (m && !wh) return out;
     for (let h = OPEN; h < CLOSE; h++) {
+      if (wh && (h < wh[0] || h >= wh[1])) continue;
       const t = new Date(days[i]); t.setHours(h, 0, 0, 0);
       out.push({ t: String(h).padStart(2, "0") + ":00", off: t < limit });
     }
@@ -146,7 +166,12 @@
     if (state.master !== "Любой" && !list.some((m) => m.name === state.master)) state.master = "Любой";
     $("[data-master-chips]").innerHTML = [`<button type="button" class="opt person" aria-pressed="${state.master === "Любой"}" data-master-pick="Любой"><span class="ava any">★</span><span>Любой свободный</span></button>`]
       .concat(list.map((m) => `<button type="button" class="opt person" aria-pressed="${state.master === m.name}" data-master-pick="${esc(m.name)}">
-        <img class="ava" src="${esc(m.photo)}" alt="" width="40" height="40"><span>${esc(m.name)}${m.role ? `<small>${esc(m.role)}</small>` : ""}</span></button>`)).join("");
+        ${ava(m, "ava")}<span>${esc(m.name)}${m.role ? `<small>${esc(m.role)}</small>` : ""}</span></button>`)).join("");
+  }
+  function fixDay() { // после смены мастера: если в выбранный день он не работает — первый его рабочий день
+    if (state.day === null || state.day < 0 || !slotsFor(state.day).some((s) => !s.off))
+      state.day = days.findIndex((_, i) => slotsFor(i).some((s) => !s.off));
+    renderDays(); renderTimes();
   }
   function renderDays() {
     $("[data-days]").innerHTML = days.map((d, i) => {
@@ -225,11 +250,11 @@
       const n = state.picked.size, sum = total();
       showToast(now ? `Добавлено · ${n} ${plural(n, "услуга", "услуги", "услуг")}${sum ? " · " + money(sum) : ""}` : was && !now ? "Убрано из записи" : state.note);
     }
-    else if (d.masterPick) { state.master = d.masterPick; renderMasters(); }
+    else if (d.masterPick) { state.master = d.masterPick; renderMasters(); fixDay(); }
     else if (d.day !== undefined) { state.day = +d.day; clearError(); renderDays(); renderTimes(); }
     else if (d.time) { state.time = d.time; clearError(); renderTimes(); }
     else if (d.pick) { const k = key("combo", d.pick); if (ITEMS.has(k)) { toggle(k, true); state.cat = "combo"; renderCats(); renderZones(); } }
-    else if (d.masterBook) { state.master = d.masterBook; renderMasters(); }
+    else if (d.masterBook) { state.master = d.masterBook; renderMasters(); fixDay(); }
     if (keepSel && document.activeElement === document.body) $(keepSel)?.focus({ preventScroll: true });
   });
   form.name.addEventListener("input", clearError);
@@ -249,7 +274,7 @@
       ...list.map((x) => `• ${x.label}${x.price ? " — " + money(x.price) : ""}`),
       ...(sum ? [`Итого: ${money(sum)}`] : []),
       ...(duration() ? [`Примерно: ${duration()} мин`] : []), "",
-      ...(named.length ? [`Мастер: ${state.master}`] : []),
+      ...(named.length ? [`Мастер: ${state.master}${(named.find((x) => x.name === state.master) || {}).branch ? " (филиал " + named.find((x) => x.name === state.master).branch + ")" : ""}`] : []),
       `Когда: ${WD[d.getDay()]}, ${dateStr(d)}, ${state.time}`,
       `Имя: ${name}`
     ].join("\n");
@@ -265,7 +290,7 @@
     $("[data-masters-link]").hidden = false;
     $("[data-masters]").innerHTML = MASTERS.map((m) => `
       <article class="master">
-        <img src="${esc(m.photo)}" alt="${esc(m.name || "Мастер Epillab")}" loading="lazy" width="640" height="800">
+        ${m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name || "Мастер Epillab")}" loading="lazy" width="640" height="800">` : `<div class="master-ph" aria-hidden="true">${esc(m.name[0])}</div>`}
         ${m.name ? `<h3>${esc(m.name)}</h3>` : ""}
         ${m.role ? `<p>${esc(m.role)}</p>` : ""}
         ${m.name ? `<a class="link" href="#book" data-master-book="${esc(m.name)}">Записаться к мастеру</a>` : ""}
