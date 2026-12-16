@@ -36,6 +36,21 @@
     label: c.prefix ? c.prefix + ": " + n.charAt(0).toLowerCase() + n.slice(1) : n })));
   const COMBOS = [...ITEMS.values()].filter((x) => x.parts.length);
 
+  // Длительность лазера в минутах (прислал салон 16.12). Нет в списке — время не показываем, уточняем у салона.
+  const MIN = { "Бикини (глубокое)": 10, "Подмышки": 5, "Руки полностью": 15, "Ноги до колен": 15,
+    "Живот": 15, "Спина": 15, "Ягодицы": 15, "Лицо": 15, "Бакенбарды": 5 };
+  function minsOf(x) {
+    const zones = x.parts.length ? x.parts.map((p) => p.split("|")[1]) : x.cat === "laser" ? [x.name] : [];
+    if (!zones.length || zones.some((z) => !(z in MIN))) return null;
+    return zones.reduce((s, z) => s + MIN[z], 0);
+  }
+  function duration() { // сумма, если время известно для всех выбранных
+    const list = [...state.picked].map((k) => ITEMS.get(k));
+    if (!list.length) return null;
+    let s = 0; for (const x of list) { const m = minsOf(x); if (m === null) return null; s += m; }
+    return s;
+  }
+
   // Мастера (фото прислал салон). name/role/services — заполнить, когда салон напишет имена.
   // services: id категорий из CATS: "combo", "laser", "sugar", "other". Без services — мастер для всех услуг.
   const MASTERS = [
@@ -156,6 +171,7 @@
         + (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "")
         + (sug ? `<div class="tip"><span>Комплексом «${esc(sug.c.name)}» дешевле на ${money(sug.save)}</span><button type="button" class="btn btn-sm" data-swap="${esc(sug.c.k)}">Заменить</button></div>` : "")
         + `<p class="sum"><span>Итого</span><b>${sum ? money(sum) : "подскажем в WhatsApp"}</b></p>`
+        + (duration() ? `<p class="hint small">Займёт примерно ${duration()} мин</p>` : "")
         + (sum && free ? `<p class="hint small">Цену остальных услуг подскажем в WhatsApp.</p>` : "")
       : (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "") + `<p class="hint">Пока ничего не выбрано — отметьте процедуры слева.</p>`);
     updateDock();
@@ -231,7 +247,8 @@
     const msg = [
       "Здравствуйте! Хочу записаться в Epillab.", "",
       ...list.map((x) => `• ${x.label}${x.price ? " — " + money(x.price) : ""}`),
-      ...(sum ? [`Итого: ${money(sum)}`] : []), "",
+      ...(sum ? [`Итого: ${money(sum)}`] : []),
+      ...(duration() ? [`Примерно: ${duration()} мин`] : []), "",
       ...(named.length ? [`Мастер: ${state.master}`] : []),
       `Когда: ${WD[d.getDay()]}, ${dateStr(d)}, ${state.time}`,
       `Имя: ${name}`
