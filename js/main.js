@@ -90,8 +90,10 @@
     const m = typeof state !== "undefined" && named.find((x) => x.name === state.master);
     const wh = m && m.sched[days[i].getDay()];
     if (m && !wh) return out;
+    const end = wh ? wh[1] : CLOSE, dur = (typeof state !== "undefined" && duration()) || 30; // процедура должна закончиться до конца смены
     for (let h = OPEN; h < CLOSE; h += 0.5) { // шаг 30 минут (просьба салона 16.12)
-      if (wh && (h < wh[0] || h >= wh[1])) continue;
+      if (wh && h < wh[0]) continue;
+      if (h + dur / 60 > end) continue;
       const hh = Math.floor(h), mm = h % 1 ? 30 : 0;
       const t = new Date(days[i]); t.setHours(hh, mm, 0, 0);
       out.push({ t: String(hh).padStart(2, "0") + ":" + (mm ? "30" : "00"), off: t < limit });
@@ -106,18 +108,25 @@
   const total = () => [...state.picked].reduce((s, k) => s + (ITEMS.get(k)?.price || 0), 0);
 
   // ---------- выбор услуг с учётом комплексов ----------
+  // Зоны лазера: у комплекса — его зоны, у отдельной зоны — она сама. «До колен» входит в «ноги полностью», «до локтя» — в «руки полностью».
+  const SUPER = { [L("Ноги до колен")]: L("Ноги полностью"), [L("Руки до локтя")]: L("Руки полностью") };
+  const zonesOf = (k) => { const it = ITEMS.get(k); return it.parts.length ? it.parts : it.cat === "laser" ? [k] : []; };
+  const zOverlap = (a, b) => a === b || SUPER[a] === b || SUPER[b] === a;
+  const covers = (zs, z) => zs.some((x) => x === z || SUPER[z] === x); // набор zs уже включает зону z
   function add(k) {
-    const it = ITEMS.get(k);
+    const it = ITEMS.get(k), nz = zonesOf(k);
     state.note = "";
-    if (it.parts.length) { // комплекс: убрать отдельные зоны и меньшие комплексы, которые в него входят
-      it.parts.forEach((p) => state.picked.delete(p));
-      COMBOS.forEach((c) => { if (c.k !== k && state.picked.has(c.k) && c.parts.every((p) => it.parts.includes(p))) state.picked.delete(c.k); });
-      // если выбран больший комплекс, который уже включает этот — не добавлять
-      const bigger = COMBOS.find((c) => c.k !== k && state.picked.has(c.k) && it.parts.every((p) => c.parts.includes(p)));
-      if (bigger) { state.note = `Уже входит в «${bigger.name}».`; return; }
-    } else {
-      const inCombo = COMBOS.find((c) => state.picked.has(c.k) && c.parts.includes(k));
-      if (inCombo) { state.note = `«${it.name}» уже входит в комплекс «${inCombo.name}».`; return; }
+    if (nz.length) {
+      // всё уже входит в один выбранный пункт (например, зона в комплексе) — не добавлять
+      const holder = [...state.picked].find((p) => p !== k && nz.every((z) => covers(zonesOf(p), z)));
+      if (holder) { state.note = `«${it.name}» уже входит в «${ITEMS.get(holder).name}».`; return; }
+      // пересекается с выбранными — убрать их, а их непересекающиеся зоны оставить по отдельности
+      for (const p of [...state.picked]) {
+        const pz = zonesOf(p);
+        if (!pz.some((a) => nz.some((b) => zOverlap(a, b)))) continue;
+        state.picked.delete(p);
+        if (pz.length > 1) pz.filter((z) => !covers(nz, z) && !nz.some((b) => zOverlap(z, b))).forEach((z) => state.picked.add(z));
+      }
     }
     state.picked.add(k);
   }
@@ -125,15 +134,30 @@
     const on = force ?? !state.picked.has(k);
     on ? add(k) : (state.picked.delete(k), state.note = "");
     clearError();
-    renderAll();
+    renderAll(); fixDay();
   }
-  function suggestion() { // все зоны комплекса выбраны по отдельности → предложить комплекс
-    for (const c of COMBOS) {
-      if (state.picked.has(c.k) || !c.parts.every((p) => state.picked.has(p))) continue;
-      const sep = c.parts.reduce((s, p) => s + ITEMS.get(p).price, 0);
-      if (sep > c.price) return { c, save: sep - c.price };
+  function suggestion() { // самый дешёвый набор (комплексы + отдельные зоны) для тех же зон лазера
+    const laser = [...state.picked].filter((k) => zonesOf(k).length);
+    const Z = [...new Set(laser.flatMap(zonesOf))];
+    if (!Z.length) return null;
+    const now = laser.reduce((s, k) => s + ITEMS.get(k).price, 0);
+    let best = null;
+    for (let mask = 0; mask < 1 << COMBOS.length; mask++) {
+      const cs = COMBOS.filter((_, i) => mask & (1 << i)), used = cs.flatMap((c) => c.parts);
+      if (new Set(used).size !== used.length || !used.every((z) => Z.includes(z))) continue;
+      const rest = Z.filter((z) => !used.includes(z));
+      const cost = cs.reduce((s, c) => s + c.price, 0) + rest.reduce((s, z) => s + ITEMS.get(z).price, 0);
+      if (!best || cost < best.cost) best = { cost, items: [...cs.map((c) => c.k), ...rest] };
     }
-    return null;
+    if (!best || best.cost >= now) return null;
+    const cs = best.items.filter((k) => ITEMS.get(k).parts.length);
+    return { items: best.items, save: now - best.cost, name: cs.map((k) => ITEMS.get(k).name).join(" + ") };
+  }
+  function applySuggestion() {
+    const s = suggestion(); if (!s) return;
+    [...state.picked].filter((k) => zonesOf(k).length).forEach((k) => state.picked.delete(k));
+    s.items.forEach((k) => state.picked.add(k));
+    state.note = ""; renderAll(); fixDay();
   }
 
   // ---------- отрисовка ----------
@@ -195,11 +219,11 @@
     box.innerHTML = `<p class="sum-title">Ваша запись</p>` + (list.length
       ? `<ul>${list.map((x) => `<li><span>${esc(x.label)}</span><b>${x.price ? money(x.price) : "—"}</b><button type="button" class="x" data-remove="${esc(x.k)}" aria-label="Убрать: ${esc(x.label)}">×</button></li>`).join("")}</ul>`
         + (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "")
-        + (sug ? `<div class="tip"><span>Комплексом «${esc(sug.c.name)}» дешевле на ${money(sug.save)}</span><button type="button" class="btn btn-sm" data-swap="${esc(sug.c.k)}">Заменить</button></div>` : "")
+        + (sug ? `<div class="tip"><span>${sug.name ? `Комплексом «${esc(sug.name)}»` : "По отдельности"} дешевле на ${money(sug.save)}</span><button type="button" class="btn btn-sm" data-swap="1">Заменить</button></div>` : "")
         + `<p class="sum"><span>Итого</span><b>${sum ? money(sum) : "подскажем в WhatsApp"}</b></p>`
         + (duration() ? `<p class="hint small">Займёт примерно ${duration()} мин</p>` : "")
         + (sum && free ? `<p class="hint small">Цену остальных услуг подскажем в WhatsApp.</p>` : "")
-      : (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "") + `<p class="hint">Пока ничего не выбрано — отметьте процедуры слева.</p>`);
+      : (state.note ? `<p class="note-in">${esc(state.note)}</p>` : "") + `<p class="hint">Пока ничего не выбрано — выберите процедуры.</p>`);
     updateDock();
   }
   const dock = $(".dock"), toast = $("[data-toast]");
@@ -243,7 +267,7 @@
     else if (d.cat) { state.cat = d.cat; renderCats(); renderZones(); }
     else if (d.zone) toggle(d.zone);
     else if (d.remove) { toggle(d.remove, false); $("[data-summary] .x, [data-zones] .opt")?.focus(); }
-    else if (d.swap) { toggle(d.swap, true); showToast("Заменили на комплекс"); }
+    else if (d.swap) { applySuggestion(); showToast("Заменили на выгодный вариант"); }
     else if (d.add) {
       const was = state.picked.has(d.add); toggle(d.add);
       const now = state.picked.has(d.add);
@@ -275,7 +299,8 @@
       ...list.map((x) => `• ${x.label}${x.price ? " — " + money(x.price) : ""}`),
       ...(sum ? [`Итого: ${money(sum)}`] : []),
       ...(duration() ? [`Примерно: ${duration()} мин`] : []), "",
-      ...(named.length ? [`Мастер: ${state.master}${(named.find((x) => x.name === state.master) || {}).branch ? " (филиал " + named.find((x) => x.name === state.master).branch + ")" : ""}`] : []),
+      ...(named.length && state.master === "Любой" ? ["Мастер: любой свободный (подскажите филиал)"] : []),
+      ...(named.length && state.master !== "Любой" ? [`Мастер: ${state.master}${(named.find((x) => x.name === state.master) || {}).branch ? " (филиал " + named.find((x) => x.name === state.master).branch + ")" : ""}`] : []),
       `Когда: ${WD[d.getDay()]}, ${dateStr(d)}, ${state.time}`,
       `Имя: ${name}`
     ].join("\n");
