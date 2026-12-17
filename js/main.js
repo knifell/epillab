@@ -57,15 +57,15 @@
   // График от салона 16.12. from/to — часы (16.5 = 16:30), days — дни недели (0 = вс), без days — каждый день.
   // photo — когда салон подпишет, кто на каком фото (assets/masters/m1…m6). Без фото — буква имени.
   const MASTERS = [
-    { name: "Айнагуль", branch: "Анар 15в", from: 9, to: 16, photo: "assets/masters/ainagul.jpg" },
-    { name: "Айнура", branch: "Анар 15в", from: 16, to: 22, photo: "assets/masters/m3.jpg" },
-    { name: "Сезим", branch: "Анар 15в", from: 9, to: 22, photo: "assets/masters/sezim.jpg" },
-    { name: "Зыйнат", branch: "Шекер, Заднепровская", from: 9, to: 22, days: [0, 1, 2, 3, 6], photo: "assets/masters/m1.jpg" },
-    { name: "Арина", branch: "Шекер, Заднепровская", from: 9, to: 16, photo: "assets/masters/m2.jpg" },
-    { name: "Бактыгуль", branch: "Шекер, Заднепровская", sched: { 5: [17, 22], 6: [9, 22], 0: [9, 22] },
+    { name: "Айнагуль", branch: "Анар, Анар 15в", from: 9, to: 16, photo: "assets/masters/ainagul.jpg" },
+    { name: "Айнура", branch: "Анар, Анар 15в", from: 16, to: 22, photo: "assets/masters/m3.jpg" },
+    { name: "Сезим", branch: "Анар, Анар 15в", from: 9, to: 22, photo: "assets/masters/sezim.jpg" },
+    { name: "Зыйнат", branch: "Шекер, Заднепровская 15", from: 9, to: 22, days: [0, 1, 2, 3, 6], photo: "assets/masters/m1.jpg" },
+    { name: "Арина", branch: "Шекер, Заднепровская 15", from: 9, to: 16, photo: "assets/masters/m2.jpg" },
+    { name: "Бактыгуль", branch: "Шекер, Заднепровская 15", sched: { 5: [17, 22], 6: [9, 22], 0: [9, 22] },
       note: "пт 17:00–22:00, сб–вс 9:00–22:00", photo: "assets/masters/m4.jpg" },
-    { name: "Айзирек", branch: "Шекер, Заднепровская", from: 10, to: 18, photo: "assets/masters/m5.jpg" },
-    { name: "Каныкей", branch: "Шекер, Заднепровская", from: 16.5, to: 22, days: [1, 4, 6], photo: "assets/masters/m6.jpg" }
+    { name: "Айзирек", branch: "Шекер, Заднепровская 15", from: 10, to: 18, photo: "assets/masters/m5.jpg" },
+    { name: "Каныкей", branch: "Шекер, Заднепровская 15", from: 16.5, to: 22, days: [1, 4, 6], photo: "assets/masters/m6.jpg" }
   ];
   const hm = (x) => `${Math.floor(x)}:${x % 1 ? "30" : "00"}`;
   const DAYN = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
