@@ -90,10 +90,11 @@
     const m = typeof state !== "undefined" && named.find((x) => x.name === state.master);
     const wh = m && m.sched[days[i].getDay()];
     if (m && !wh) return out;
-    for (let h = OPEN; h < CLOSE; h++) {
+    for (let h = OPEN; h < CLOSE; h += 0.5) { // шаг 30 минут (просьба салона 16.12)
       if (wh && (h < wh[0] || h >= wh[1])) continue;
-      const t = new Date(days[i]); t.setHours(h, 0, 0, 0);
-      out.push({ t: String(h).padStart(2, "0") + ":00", off: t < limit });
+      const hh = Math.floor(h), mm = h % 1 ? 30 : 0;
+      const t = new Date(days[i]); t.setHours(hh, mm, 0, 0);
+      out.push({ t: String(hh).padStart(2, "0") + ":" + (mm ? "30" : "00"), off: t < limit });
     }
     return out;
   }
